@@ -148,7 +148,39 @@ def run_unit_tests():
         ],
         check=True,
     )
+# ==========================================
+# 4. FASTAPI TASK
+# ==========================================
 
+@task(name="Start FastAPI")
+def start_api():
+
+    project_dir = Path(__file__).resolve().parent
+
+    app_file = project_dir / "app.py"
+
+    if not app_file.exists():
+        raise FileNotFoundError("app.py not found!")
+
+    print("Starting FastAPI server...")
+
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        cwd=str(project_dir),
+    )
+
+    print(f"FastAPI started with PID: {process.pid}")
+
+    return process.pid
 
 # ==========================================
 # 4. DEFINE CODE FLOW
@@ -214,6 +246,12 @@ def evaluate_flow(data_path="Churn_Modelling.csv"):
 
     # Step 3: Evaluate model
     evaluate_model_task(model, X_test, y_test)
+    
+
+@flow(name="api")
+def api_flow():
+    start_api()
+
 
 
 # ==========================================
@@ -225,7 +263,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--flow",
-        choices=["all", "train", "evaluate", "code"],
+        choices=["all", "train", "evaluate", "code","api"],
         required=True,
         help="Choose the flow to execute",
     )
@@ -250,3 +288,11 @@ if __name__ == "__main__":
     elif args.flow == "code":
         install_dependencies()
         code_flow()
+    elif args.flow == "api":
+    	api_flow()   
+	
+   
+
+
+
+

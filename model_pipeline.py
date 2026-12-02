@@ -78,3 +78,82 @@ def load_model(file_path="classifier.joblib"):
     print("Model loaded successfully!")
 
     return model
+    
+
+# 6. PREDICT CUSTOMER CHURN
+def predict_customer(customer_data):
+    """Predict whether a customer will leave the bank."""
+
+    # Load the trained model
+    model = load_model()
+
+    # Define the expected features
+    features = [
+        "CreditScore",
+        "Gender",
+        "Age",
+        "Tenure",
+        "Balance",
+        "NumOfProducts",
+        "HasCrCard",
+        "IsActiveMember",
+        "EstimatedSalary",
+    ]
+
+    # Check that all features are provided
+    missing_features = [
+        feature
+        for feature in features
+        if feature not in customer_data
+    ]
+
+    if missing_features:
+        raise ValueError(
+            f"Missing features: {missing_features}"
+        )
+
+    # Encode Gender exactly as during training
+    gender_mapping = {
+        "Female": 0,
+        "Male": 1,
+    }
+
+    gender = customer_data["Gender"]
+
+    if isinstance(gender, str):
+        if gender not in gender_mapping:
+            raise ValueError(
+                "Gender must be Female or Male"
+            )
+        gender = gender_mapping[gender]
+
+    elif gender not in (0, 1):
+        raise ValueError(
+            "Gender must be Female, Male, 0 or 1"
+        )
+
+    # Prepare the input data
+    input_data = {
+        feature: customer_data[feature]
+        for feature in features
+    }
+
+    input_data["Gender"] = gender
+
+    input_df = pd.DataFrame(
+        [input_data],
+        columns=features,
+    )
+
+    # Make prediction
+    prediction = int(model.predict(input_df)[0])
+
+    return {
+        "prediction": prediction,
+        "result": (
+            "Client leaves the bank"
+            if prediction == 1
+            else "Client stays"
+        ),
+    }
+   

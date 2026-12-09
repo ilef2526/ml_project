@@ -5,8 +5,6 @@ import time
 from pathlib import Path
 
 import joblib
-import mlflow
-import mlflow.sklearn
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
@@ -58,6 +56,9 @@ def prepare_data(file_path):
 def train_model(X_train, y_train):
     """Train and track Random Forest with MLflow."""
 
+    import mlflow
+    import mlflow.sklearn
+
     mlflow.set_experiment("Customer Churn Prediction")
 
     with mlflow.start_run(run_name="Random Forest Training"):
@@ -105,6 +106,9 @@ def train_model(X_train, y_train):
 
 def train_logistic_regression(X_train, y_train):
     """Train and track Logistic Regression with MLflow."""
+
+    import mlflow
+    import mlflow.sklearn
 
     mlflow.set_experiment("Customer Churn Prediction")
 
@@ -169,6 +173,8 @@ def evaluate_model(
     model_name="Random Forest",
 ):
     """Evaluate a model and track metrics with MLflow."""
+
+    import mlflow
 
     mlflow.set_experiment("Customer Churn Prediction")
 
@@ -239,7 +245,6 @@ def compare_models(X_train, X_test, y_train, y_test):
         model_name="Logistic Regression",
     )
 
-    # Compare results
     print("\n========== MODEL COMPARISON ==========")
 
     print(f"Random Forest Accuracy: {rf_accuracy * 100:.2f}%")
@@ -247,17 +252,12 @@ def compare_models(X_train, X_test, y_train, y_test):
         f"Logistic Regression Accuracy: {lr_accuracy * 100:.2f}%"
     )
 
-    if rf_accuracy > lr_accuracy:
+    if rf_accuracy >= lr_accuracy:
         best_model = random_forest
         best_name = "Random Forest"
-
-    elif lr_accuracy > rf_accuracy:
+    else:
         best_model = logistic_model
         best_name = "Logistic Regression"
-
-    else:
-        best_model = random_forest
-        best_name = "Random Forest (tie)"
 
     print("\nBest model:", best_name)
 

@@ -1,0 +1,10 @@
+
+services:
+  churn-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: customer-churn-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
